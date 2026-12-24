@@ -42,10 +42,10 @@ services:
           sed -i "s|\"password\": \"changeme-changeme\"|\"password\": \"$$WEBUI_PASSWORD\"|" /tmp/config.json
         fi
         if [ -n "$$LISTEN_PORT" ]; then
-          sed -i "s|\"127.0.0.1:8080\"|\"127.0.0.1:$$LISTEN_PORT\"|" /tmp/config.json
+          sed -i "s|\"127.0.0.1:8080\"|\"0.0.0.0:$$LISTEN_PORT\"|" /tmp/config.json
         fi
         if [ -n "$$WEBUI_PORT" ]; then
-          sed -i "s|\"127.0.0.1:8081\"|\"127.0.0.1:$$WEBUI_PORT\"|" /tmp/config.json
+          sed -i "s|\"127.0.0.1:8081\"|\"0.0.0.0:$$WEBUI_PORT\"|" /tmp/config.json
         fi
         if [ -n "$$WARP_POOL_SIZE" ]; then
           sed -i "s|\"pool_size\": 4|\"pool_size\": $$WARP_POOL_SIZE|" /tmp/config.json
