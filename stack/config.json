@@ -1,5 +1,5 @@
 {
-  "listen": "0.0.0.0:8080",
+  "listen": "127.0.0.1:8080",
   "server_keys": [
     "local-test-key"
   ],
