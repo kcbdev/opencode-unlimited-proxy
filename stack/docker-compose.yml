@@ -57,7 +57,7 @@ services:
     restart: "no"
 
   opencode-engine:
-    image: ghcr.io/jasonxu114514/opencode2api:v1.4.5
+    image: ghcr.io/jasonxu114514/opencode2api:v1.5.2
     container_name: ofu-engine
     network_mode: host   # built-in WARP needs outbound UDP and source-address binding
     volumes:
