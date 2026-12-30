@@ -27,6 +27,10 @@ services:
           echo 'Read https://www.cloudflare.com/application/terms/ and set WARP_ACCEPT_TOS=1 in stack/.env.' >&2
           exit 1
         fi
+        if [ -f /vol/config.json ]; then
+          echo '/vol/config.json already exists; keeping it (delete it or the volume to re-seed).'
+          exit 0
+        fi
         if [ -n "$$WARP_SOURCE_IPV6" ]; then
           sed "s|\"source_ipv6\": \"\"|\"source_ipv6\": \"$$WARP_SOURCE_IPV6\"|" /seed.json > /tmp/config.json
         else

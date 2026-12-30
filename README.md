@@ -405,8 +405,12 @@ docker compose up -d
 docker compose restart opencode-engine
 ```
 
-`config-init` re-seeds the volume from the seed config on every start, but the
-engine reads it only at startup; an edit with no restart is silently discarded.
+`config-init` seeds the volume from the seed config only when `/vol/config.json`
+does not exist yet, so config saved from the dashboard (keys, `anonymous_backoff`)
+survives redeploys. Editing `stack/config.json` after the first start does not
+update the live volume; delete the volume (or `/vol/config.json`) to force a
+re-seed. The engine reads its config only at startup; an edit with no restart is
+silently discarded.
 
 ## Point your tools at it
 
@@ -643,7 +647,7 @@ failing after the configured retries.
 |---|---|
 | `proxyconnect tcp: dial tcp 127.0.0.1:1809x: connect: connection refused` | Legacy external pool only: that node's proxy is down. `docker compose ps`, then `docker compose up -d tinyproxy-a`. |
 | `no healthy anonymous proxies available` | Legacy external pool only: every node failed its health check. Check WARP registration with `docker logs ofu-warp-a`. |
-| Edits to `stack/config.json` seem ignored | The engine reads `/var/lib/opencode2api/config.json` from its **named volume** and prefers it over your file. `config-init` re-seeds it on `docker compose up -d`; to force it: `docker compose down && docker volume rm stack_ofu-engine && docker compose up -d`. |
+| Edits to `stack/config.json` seem ignored | The engine reads `/var/lib/opencode2api/config.json` from its **named volume** and prefers it over your file. `config-init` only seeds it when missing, so later seed edits do not apply; to force a re-seed: `docker compose down && docker volume rm stack_ofu-engine && docker compose up -d` (this also discards keys and settings saved in the dashboard). |
 | `rename … device or resource busy` at startup | You bind-mounted the config path directly; it must be seeded by `config-init` instead. |
 | `SSL_ERROR_RX_RECORD_TOO_LONG` in the browser | You are on `https://` and/or `localhost`. Use `http://127.0.0.1:8081`. |
 | `FreeTierError` (403) | Check the **message**, not just the type — at least four different causes share it. `can only be used from within OpenCode` is a gate and `./scripts/gate-probe.py` says which one. `not available in your country` is a region block that no header fixes. See [the gates doc](docs/free-tier-gates.md#not-a-gate-the-region-block). |
@@ -759,8 +763,10 @@ line between them is not one this repository can draw for you.
   take a few attempts and some seconds before it lands on headroom.
 - WARP is a shared consumer network: exits can repeat, be geolocated
   unexpectedly, or be blocked outright.
-- `config-init` overwrites the engine config in the volume on every `up`.
-  Local edits made through the dashboard are lost on the next `up -d`.
+- `config-init` seeds the engine config in the volume only on first start;
+  dashboard edits (keys, `anonymous_backoff`) live in the volume and survive
+  `up -d`. Editing `stack/config.json` after first boot does not update the
+  live volume; remove the volume to re-seed.
 - The legacy external pool (`warp.enabled: false`) still builds two images and
   needs privileged containers and `/dev/net/tun`. `stack/warp/` is third-party
   MIT code; see `NOTICE`.
@@ -793,7 +799,7 @@ NOTICE                       third-party attribution
 ## Development
 
 ```bash
-python3 -m unittest discover -s tests -v   # 148 tests, no dependencies, no stack
+python3 -m unittest discover -s tests -v   # 150 tests, no dependencies, no stack
 ```
 
 The tests cover the pool generator, the de-duplicator's decision logic, and the

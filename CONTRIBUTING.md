@@ -7,7 +7,7 @@ works".
 ## Run the checks
 
 ```bash
-python3 -m unittest discover -s tests -v   # 148 tests, stdlib only, no Docker
+python3 -m unittest discover -s tests -v   # 150 tests, stdlib only, no Docker
 ./scripts/smoke.sh                         # needs the stack running
 ```
 
@@ -43,10 +43,12 @@ command someone else can run.
 - **`stack/docker-compose.yml` is generated.** Change
   `stack/generate-compose.py` and re-run it. Hand-editing the compose file
   fails the `generated files are in sync` CI job.
-- **`stack/config.json` needs an engine restart.** `config-init` re-seeds the
-  volume on every `up`, but the engine reads the config once at startup. An
-  edit with no restart of `opencode-engine` is silently discarded, which is a
-  genuinely confusing way to lose an afternoon.
+- **The live config lives in the volume, not `stack/config.json`.** `config-init`
+  seeds `/vol/config.json` only when it is missing; after first boot, edits in
+  `stack/config.json` are ignored. Dashboard edits persist in the volume, but the
+  engine reads the config only at startup, so an edit with no restart of
+  `opencode-engine` is silently discarded, which is a genuinely confusing way to
+  lose an afternoon.
 - **A drain records the address into its marker, on purpose.** `ofu-dedupe`
   cannot measure a drained node — stopping its proxy is what draining means — so
   the marker is the only surviving record of what that node held, and therefore

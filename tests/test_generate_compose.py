@@ -150,6 +150,10 @@ class ComposeOutput(unittest.TestCase):
     def test_engine_waits_for_proxy_health(self):
         self.assertIn("tinyproxy-a:\n        condition: service_healthy", self.text)
 
+    def test_config_init_preserves_existing_volume_config(self):
+        self.assertIn("if [ -f /vol/config.json ]; then", self.text)
+        self.assertIn("delete it or the volume to re-seed", self.text)
+
 
 class EngineWarpCompose(unittest.TestCase):
     """The engine-managed mode keeps only config-init and the engine."""
@@ -184,6 +188,12 @@ class EngineWarpCompose(unittest.TestCase):
 
     def test_config_init_disables_selinux_label(self):
         self.assertIn("security_opt:\n      - label:disable", self.text)
+
+    def test_config_init_preserves_existing_volume_config(self):
+        # Dashboard edits (keys, anonymous_backoff) live in the volume; a
+        # redeploy must not overwrite them with the repo seed.
+        self.assertIn("if [ -f /vol/config.json ]; then", self.text)
+        self.assertIn("delete it or the volume to re-seed", self.text)
 
 
 class CommittedArtefactsAreInSync(unittest.TestCase):

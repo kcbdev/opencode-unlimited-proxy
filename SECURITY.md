@@ -32,8 +32,9 @@ Do not rely on it alone to make an internet-facing service safe.
 
 1. Set a real `server_keys` value and a real `webui.password` in
    `stack/config.json`.
-2. Restart the engine, not just the stack. `config-init` re-seeds the config
-   volume on every `up`, but the engine only reads it at startup:
+2. Restart the engine, not just the stack. `config-init` seeds the config
+   volume only when `/vol/config.json` is missing, and the engine only reads it
+   at startup:
    ```bash
    docker compose -f stack/docker-compose.yml up -d
    docker compose -f stack/docker-compose.yml restart opencode-engine
